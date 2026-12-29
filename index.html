@@ -39,7 +39,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <div class="eyebrow">Guitar practice · Song library</div>
 <h1 id="pageSongTitle">100 Bad Days</h1>
 <p class="sub">Your personal guitar teleprompter. Keep the chords in view and practise at your own pace.</p>
-<div class="tags"><span class="tag" id="capoTag">Capo · fret 3</span><span class="tag" id="tuningTag">Standard tuning</span><span class="tag" id="difficultyTag">Beginner chord shapes</span><span class="tag" id="tempoTag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.1.5</span></div>
+<div class="tags"><span class="tag" id="capoTag">Capo · fret 3</span><span class="tag" id="tuningTag">Standard tuning</span><span class="tag" id="difficultyTag">Beginner chord shapes</span><span class="tag" id="tempoTag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.1.6</span></div>
 </header>
 <div class="player">
 <div class="player-top"><div><div class="player-title">🎧 Song player</div><div class="hint" id="audioHint">AJR — 100 Bad Days · Ready to play</div></div><label class="hint">Add audio <input id="audioFile" type="file" accept="audio/*"></label></div>
@@ -102,6 +102,7 @@ let activeSong='bad-days';
 const badDaysMain=document.getElementById('song-bad-days'),gardenMain=document.getElementById('song-garden'),songPicker=document.getElementById('songPicker'),pageSongTitle=document.getElementById('pageSongTitle'),songNote=document.getElementById('songNote'),calibrationPanel=document.getElementById('calibrationPanel');
 let lyricLines=[...badDaysMain.querySelectorAll('.lyric-line')];
 const badDaysTimes=[4.1,7.18,10.67,17.2,20.43,24.04,32.19,34.18,38.9,40.39,42.26,42.65,44.94,46.69,47.99,50.03,51.6,53.36,54.89,56.87,59.99,80.32,83.22,87.3,93.85,96.4,100.12,103.92,108.25,110.02,115.06,116.8,118.79,119.18,121.55,123.38,124.69,126.55,127.94,129.74,131.54,133.54,136.49,140.04,143.21,146.97,150.12,164.82,173.54,177.06,179.67,181.09,182.88,184.42,186.82,189.68,193.18,194.7,196.1,197.86,200.23,203.56];
+const gardenTimes=[4,8,10,14,26,30,34,36,38,40,42,44,46,48,56,58,60,64,68,70,72,74,76,78,80,82,84,86,88,100,102,104,108,110,112,114,116,118,120,122,126,128,130,136,140,142,150,152,154];
 let currentLyricTimes=badDaysTimes;
 document.querySelectorAll('.songpart').forEach(part=>{
  const chordText=part.querySelector('.chords')?.innerText||'';
@@ -150,7 +151,7 @@ function chooseSong(which){
   current.textContent='0:00';duration.textContent='0:00';status.textContent='Loading Garden in Manhattan';
   calibrationPanel.hidden=true;
   lyricLines=[...gardenMain.querySelectorAll('.lyric-line')];
-  currentLyricTimes=[];
+  currentLyricTimes=gardenTimes;
  }else{
   gardenMain.hidden=true;badDaysMain.hidden=false;
   pageSongTitle.textContent='100 Bad Days';
