@@ -27,7 +27,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 .chords{display:inline-block;color:var(--accent2);font-weight:800;letter-spacing:.025em;margin:0 0 8px}
 .lyrics{white-space:pre-line;font-size:1.07rem;line-height:1.9;color:#f0eff6;margin:0}
 .placeholder{color:var(--muted);font-style:italic;font-size:.93rem}
-.lyric-line{display:inline-block;vertical-align:top;padding:0 3px;border-radius:5px;transition:background .15s,color .15s}.chord-label{display:block;min-height:1.25em;color:var(--accent2);font-size:.82em;line-height:1.2;font-weight:900;letter-spacing:.02em}.lyrics{overflow-wrap:anywhere}.lyric-line.active-line{background:var(--accent);color:#171323;font-weight:800}.songpart.active{border-color:var(--accent2);box-shadow:0 0 0 2px #83e4d022,0 0 28px #83e4d018}
+.lyric-line{display:inline-block;vertical-align:top;padding:0 3px;border-radius:5px;transition:background .15s,color .15s}.chord-label{display:block;min-height:1.25em;color:var(--accent2);font-size:.82em;line-height:1.2;font-weight:900;letter-spacing:.02em;white-space:nowrap}.lyric-words{display:inline}.word-unit{display:inline-flex;flex-direction:column;vertical-align:top;align-items:flex-start;white-space:nowrap;line-height:1.45}.word-unit>span:last-child{line-height:1.55}.lyrics{overflow-wrap:anywhere}.lyric-line.active-line{background:var(--accent);color:#171323;font-weight:800}.songpart.active{border-color:var(--accent2);box-shadow:0 0 0 2px #83e4d022,0 0 28px #83e4d018}
 .songpart.active h2{color:var(--accent2)}
 .tip{color:var(--muted);font-size:.87rem;margin:24px 4px;text-align:center}
 @media(min-width:650px){.wrap{width:min(900px,100% - 56px);padding-top:48px}.player{padding:22px 24px}}
@@ -39,7 +39,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <div class="eyebrow">Guitar practice · AJR</div>
 <h1>100 Bad Days</h1>
 <p class="sub">Your personal guitar teleprompter. Keep the chords in view and practise at your own pace.</p>
-<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.0.4</span></div>
+<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.0.5</span></div>
 </header>
 <div class="player">
 <div class="player-top"><div><div class="player-title">🎧 Song player</div><div class="hint" id="audioHint">AJR — 100 Bad Days · Ready to play</div></div><label class="hint">Add audio <input id="audioFile" type="file" accept="audio/*"></label></div>
@@ -78,12 +78,23 @@ const BPM=144,DEFAULT_DURATION=212,BEAT_MS=60000/BPM;
 const lyricLines=[...document.querySelectorAll('.lyric-line')];
 document.querySelectorAll('.songpart').forEach(part=>{
  const chordText=part.querySelector('.chords')?.innerText||'';
- const chords=(chordText.match(/\\b(?:G|D|Em|C|Am)\\b/g)||[]);
+ const chords=[...chordText.matchAll(/\\b(?:G|D|Em|C|Am)\\b/g)].map(m=>m[0]);
  const lines=[...part.querySelectorAll('.lyric-line')];
- lines.forEach((line,i)=>{
-  const tag=document.createElement('span');tag.className='chord-label';
-  tag.textContent=chords.length?chords[Math.min(chords.length-1,Math.floor(i*chords.length/Math.max(1,lines.length))) ]:'';
-  line.prepend(tag);
+ const words=lines.map(line=>line.textContent.trim().split(/\\s+/));
+ const total=words.reduce((n,line)=>n+line.length,0);
+ let wordCursor=0, chordCursor=0;
+ lines.forEach((line,lineIndex)=>{
+  const row=document.createElement('span');row.className='lyric-words';
+  words[lineIndex].forEach(word=>{
+   const unit=document.createElement('span');unit.className='word-unit';
+   const chordIndex=chords.length?Math.min(chords.length-1,Math.floor(wordCursor*chords.length/Math.max(1,total))):-1;
+   const isChord=chordIndex>=0 && chordIndex!==chordCursor;
+   if(wordCursor===0 && chords.length){const tag=document.createElement('span');tag.className='chord-label';tag.textContent=chords[0];unit.append(tag);chordCursor=0;}
+   else if(isChord){const tag=document.createElement('span');tag.className='chord-label';tag.textContent=chords[chordIndex];unit.append(tag);chordCursor=chordIndex;}
+   else {const blank=document.createElement('span');blank.className='chord-label';blank.textContent=' ';unit.append(blank);}
+   const wordNode=document.createElement('span');wordNode.textContent=word;unit.append(wordNode);row.append(unit);row.append(document.createTextNode(' '));wordCursor++;
+  });
+  line.textContent='';line.append(row);
  });
 });
 let objectUrl=null,scrolling=false,raf=0,last=0,beatElapsed=0,beatDistance=0,lastAudioBeat=-1;
