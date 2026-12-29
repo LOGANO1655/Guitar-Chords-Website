@@ -27,7 +27,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 .chords{display:inline-block;color:var(--accent2);font-weight:800;letter-spacing:.025em;margin:0 0 8px}
 .lyrics{white-space:pre-line;font-size:1.07rem;line-height:1.9;color:#f0eff6;margin:0}
 .placeholder{color:var(--muted);font-style:italic;font-size:.93rem}
-.lyric-line{display:inline-block;padding:0 3px;border-radius:5px;transition:background .15s,color .15s}.lyric-line.active-line{background:var(--accent);color:#171323;font-weight:800}.songpart.active{border-color:var(--accent2);box-shadow:0 0 0 2px #83e4d022,0 0 28px #83e4d018}
+.lyric-line{display:inline-block;vertical-align:top;padding:0 3px;border-radius:5px;transition:background .15s,color .15s}.chord-label{display:block;min-height:1.25em;color:var(--accent2);font-size:.82em;line-height:1.2;font-weight:900;letter-spacing:.02em}.lyrics{overflow-wrap:anywhere}.lyric-line.active-line{background:var(--accent);color:#171323;font-weight:800}.songpart.active{border-color:var(--accent2);box-shadow:0 0 0 2px #83e4d022,0 0 28px #83e4d018}
 .songpart.active h2{color:var(--accent2)}
 .tip{color:var(--muted);font-size:.87rem;margin:24px 4px;text-align:center}
 @media(min-width:650px){.wrap{width:min(900px,100% - 56px);padding-top:48px}.player{padding:22px 24px}}
@@ -39,11 +39,11 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <div class="eyebrow">Guitar practice · AJR</div>
 <h1>100 Bad Days</h1>
 <p class="sub">Your personal guitar teleprompter. Keep the chords in view and practise at your own pace.</p>
-<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.0.3</span></div>
+<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.0.4</span></div>
 </header>
 <div class="player">
 <div class="player-top"><div><div class="player-title">🎧 Song player</div><div class="hint" id="audioHint">AJR — 100 Bad Days · Ready to play</div></div><label class="hint">Add audio <input id="audioFile" type="file" accept="audio/*"></label></div>
-<audio id="audio" src="https://raw.githubusercontent.com/LOGANO1655/Guitar-Chords-Website/main/AJR%20-%20100%20Bad%20Days%20.mp3" preload="metadata"></audio>
+<audio id="audio" src="./AJR%20-%20100%20Bad%20Days%20.mp3" preload="metadata"></audio>
 <div class="player-controls"><button class="primary" id="play" disabled>▶ Play</button><button id="restart" disabled>↺ Restart</button><span class="hint" id="status">No audio loaded</span></div>
 <input class="progress" id="progress" type="range" min="0" max="1000" value="0" aria-label="Audio position" disabled>
 <div class="times"><span id="current">0:00</span><span id="duration">0:00</span></div>
@@ -75,6 +75,16 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <script>
 const audio=document.getElementById('audio'),file=document.getElementById('audioFile'),play=document.getElementById('play'),restart=document.getElementById('restart'),progress=document.getElementById('progress'),hint=document.getElementById('audioHint'),status=document.getElementById('status'),current=document.getElementById('current'),duration=document.getElementById('duration'),sync=document.getElementById('sync'),toggle=document.getElementById('scrollToggle'),speed=document.getElementById('speed');
 const BPM=144,DEFAULT_DURATION=212,BEAT_MS=60000/BPM;\nconst lyricLines=[...document.querySelectorAll('.lyric-line')];
+document.querySelectorAll('.songpart').forEach(part=>{
+ const chordText=part.querySelector('.chords')?.innerText||'';
+ const chords=(chordText.match(/\\b(?:G|D|Em|C|Am)\\b/g)||[]);
+ const lines=[...part.querySelectorAll('.lyric-line')];
+ lines.forEach((line,i)=>{
+  const tag=document.createElement('span');tag.className='chord-label';
+  tag.textContent=chords.length?chords[Math.min(chords.length-1,Math.floor(i*chords.length/Math.max(1,lines.length))) ]:'';
+  line.prepend(tag);
+ });
+});
 let objectUrl=null,scrolling=false,raf=0,last=0,beatElapsed=0,beatDistance=0,lastAudioBeat=-1;
 const fmt=s=>{if(!Number.isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
 file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);audio.src=objectUrl;audio.load();hint.textContent=f.name;status.textContent='Audio ready';play.disabled=false;restart.disabled=false;progress.disabled=false});
@@ -84,7 +94,7 @@ audio.addEventListener('play',()=>{play.textContent='Ⅱ Pause';status.textConte
 audio.addEventListener('pause',()=>{play.textContent='▶ Play';if(!audio.ended)status.textContent='Paused'});
 audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.duration);play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Audio ready';hint.textContent='AJR — 100 Bad Days · Ready to play'});
 audio.addEventListener('canplay',()=>{play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Ready to play'});
-audio.addEventListener('error',()=>{status.textContent='Audio could not load — refresh the page';hint.textContent='The audio file could not be reached. Try refreshing.'});
+audio.addEventListener('error',()=>{play.disabled=true;restart.disabled=true;progress.disabled=true;status.textContent='Audio failed to load';hint.textContent='If this persists, use Add audio to select the MP3 from your device.'});
 audio.load();
 audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(Number.isFinite(audio.duration)&&audio.duration>0){const parts=[...document.querySelectorAll('.songpart')];const idx=Math.min(parts.length-1,Math.floor(audio.currentTime/audio.duration*parts.length));parts.forEach((p,i)=>p.classList.toggle('active',i===idx));const lineIndex=Math.min(lyricLines.length-1,Math.floor(audio.currentTime/audio.duration*lyricLines.length));lyricLines.forEach((line,i)=>line.classList.toggle('active-line',i===lineIndex));}
 if(sync.checked&&Number.isFinite(audio.duration)&&audio.duration>0){const beat=Math.floor(audio.currentTime*BPM/60);if(beat!==lastAudioBeat){lastAudioBeat=beat;const totalBeats=Math.max(1,Math.ceil(audio.duration*BPM/60));const max=document.documentElement.scrollHeight-innerHeight;window.scrollTo(0,max*Math.min(1,beat/totalBeats));}}});
