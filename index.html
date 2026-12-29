@@ -37,7 +37,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <div class="eyebrow">Guitar practice · AJR</div>
 <h1>100 Bad Days</h1>
 <p class="sub">Your personal guitar teleprompter. Keep the chords in view and practise at your own pace.</p>
-<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span></div>
+<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span></div>
 </header>
 <div class="player">
 <div class="player-top"><div><div class="player-title">🎧 Song player</div><div class="hint" id="audioHint">Choose an audio file from your device to play along.</div></div><label class="hint">Add audio <input id="audioFile" type="file" accept="audio/*"></label></div>
@@ -50,7 +50,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <button class="primary" id="scrollToggle">▶ Start scroll</button>
 <button id="top">↑ Top</button>
 <label>Scroll speed <select id="speed"><option value="0.35">Slow</option><option value="0.7" selected>Medium</option><option value="1.1">Fast</option><option value="1.7">Very fast</option></select></label>
-<label><input id="sync" type="checkbox"> Follow audio</label>
+<label><input id="sync" type="checkbox"> Beat-sync to audio</label>
 </nav>
 <main id="song">
 <section class="songpart"><h2>Verse 1</h2><div class="chords">G – Bm7 – C – G</div><p class="lyrics placeholder">Your Verse 1 lyrics will go here.</p></section>
@@ -68,7 +68,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 </div>
 <script>
 const audio=document.getElementById('audio'),file=document.getElementById('audioFile'),play=document.getElementById('play'),restart=document.getElementById('restart'),progress=document.getElementById('progress'),hint=document.getElementById('audioHint'),status=document.getElementById('status'),current=document.getElementById('current'),duration=document.getElementById('duration'),sync=document.getElementById('sync'),toggle=document.getElementById('scrollToggle'),speed=document.getElementById('speed');
-let objectUrl=null,scrolling=false,raf=0,last=0;
+const BPM=144,DEFAULT_DURATION=212,BEAT_MS=60000/BPM;\nlet objectUrl=null,scrolling=false,raf=0,last=0,beatElapsed=0,beatDistance=0,lastAudioBeat=-1;
 const fmt=s=>{if(!Number.isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
 file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);audio.src=objectUrl;audio.load();hint.textContent=f.name;status.textContent='Audio ready';play.disabled=false;restart.disabled=false;progress.disabled=false});
 play.addEventListener('click',async()=>{if(audio.paused){try{await audio.play()}catch(e){status.textContent='Could not play this file'}}else audio.pause()});
@@ -76,12 +76,12 @@ restart.addEventListener('click',()=>{audio.currentTime=0;audio.play().catch(()=
 audio.addEventListener('play',()=>{play.textContent='Ⅱ Pause';status.textContent='Playing'});
 audio.addEventListener('pause',()=>{play.textContent='▶ Play';if(!audio.ended)status.textContent='Paused'});
 audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.duration)});
-audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(sync.checked&&Number.isFinite(audio.duration)&&audio.duration>0){const max=document.documentElement.scrollHeight-innerHeight;window.scrollTo(0,max*(audio.currentTime/audio.duration))}});
+audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(sync.checked&&Number.isFinite(audio.duration)&&audio.duration>0){const beat=Math.floor(audio.currentTime*BPM/60);if(beat!==lastAudioBeat){lastAudioBeat=beat;const totalBeats=Math.max(1,Math.ceil(audio.duration*BPM/60));const max=document.documentElement.scrollHeight-innerHeight;window.scrollTo(0,max*Math.min(1,beat/totalBeats));}}});
 progress.addEventListener('input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(progress.value)/1000*audio.duration});
-function step(t){if(!scrolling)return;if(last){const dt=Math.min(t-last,40);window.scrollBy(0,dt*Number(speed.value)*.045)}last=t;raf=requestAnimationFrame(step)}
+function step(t){if(!scrolling)return;if(!last){last=t;beatElapsed=0;const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:DEFAULT_DURATION;const totalBeats=Math.max(1,Math.ceil(duration*BPM/60));beatDistance=(document.documentElement.scrollHeight-innerHeight)/totalBeats;}else{beatElapsed+=Math.min(t-last,100);while(beatElapsed>=BEAT_MS){beatElapsed-=BEAT_MS;window.scrollBy(0,beatDistance*Number(speed.value));}}last=t;raf=requestAnimationFrame(step)}
 toggle.addEventListener('click',()=>{scrolling=!scrolling;toggle.textContent=scrolling?'Ⅱ Pause scroll':'▶ Start scroll';if(scrolling){last=0;raf=requestAnimationFrame(step)}else cancelAnimationFrame(raf)});
 document.getElementById('top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
-sync.addEventListener('change',()=>{if(sync.checked){scrolling=false;cancelAnimationFrame(raf);toggle.textContent='▶ Start scroll'}});
+sync.addEventListener('change',()=>{if(sync.checked){scrolling=false;cancelAnimationFrame(raf);toggle.textContent='▶ Start scroll';lastAudioBeat=-1;}});
 </script>
 </body>
 </html>
