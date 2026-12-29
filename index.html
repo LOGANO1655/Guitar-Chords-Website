@@ -109,11 +109,12 @@ audio.addEventListener('canplay',()=>{play.disabled=false;restart.disabled=false
 audio.addEventListener('error',()=>{play.disabled=true;restart.disabled=true;progress.disabled=true;status.textContent='Audio failed to load';hint.textContent='If this persists, use Add audio to select the MP3 from your device.'});
 audio.load();
 audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(Number.isFinite(audio.duration)&&audio.duration>0){const parts=[...document.querySelectorAll('.songpart')];const idx=Math.min(parts.length-1,Math.floor(audio.currentTime/audio.duration*parts.length));parts.forEach((p,i)=>p.classList.toggle('active',i===idx));const lineIndex=Math.min(lyricLines.length-1,Math.floor(audio.currentTime/audio.duration*lyricLines.length));lyricLines.forEach((line,i)=>line.classList.toggle('active-line',i===lineIndex));}
-if(sync.checked&&Number.isFinite(audio.duration)&&audio.duration>0){const beat=Math.floor(audio.currentTime*BPM/60);if(beat!==lastAudioBeat){lastAudioBeat=beat;const totalBeats=Math.max(1,Math.ceil(audio.duration*BPM/60));const max=document.documentElement.scrollHeight-innerHeight;window.scrollTo(0,max*Math.min(1,beat/totalBeats));}}});
+});
 progress.addEventListener('input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(progress.value)/1000*audio.duration});
-function step(t){if(!scrolling)return;if(!last){last=t;beatElapsed=0;const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:DEFAULT_DURATION;const totalBeats=Math.max(1,Math.ceil(duration*BPM/60));beatDistance=(document.documentElement.scrollHeight-innerHeight)/totalBeats;}else{beatElapsed+=Math.min(t-last,100);while(beatElapsed>=BEAT_MS){beatElapsed-=BEAT_MS;window.scrollBy(0,beatDistance*Number(speed.value));}}last=t;raf=requestAnimationFrame(step)}
+function step(t){if(!scrolling)return;if(sync.checked){if(Number.isFinite(audio.duration)&&audio.duration>0&&!audio.paused){const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);const target=max*Math.min(1,audio.currentTime/audio.duration);window.scrollTo(0,target);}last=t;}else if(!last){last=t;beatElapsed=0;const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:DEFAULT_DURATION;const totalBeats=Math.max(1,Math.ceil(duration*BPM/60));beatDistance=(document.documentElement.scrollHeight-innerHeight)/totalBeats;}else{beatElapsed+=Math.min(t-last,100);while(beatElapsed>=BEAT_MS){beatElapsed-=BEAT_MS;window.scrollBy(0,beatDistance*Number(speed.value));}last=t;}raf=requestAnimationFrame(step)}
 function stopAutoScroll(){
  scrolling=false;
+ document.documentElement.style.scrollBehavior='';
  if(raf) cancelAnimationFrame(raf);
  raf=0;last=0;beatElapsed=0;
  toggle.textContent='▶ Start scroll';
@@ -122,6 +123,7 @@ function stopAutoScroll(){
 function startAutoScroll(){
  if(scrolling)return;
  scrolling=true;last=0;beatElapsed=0;
+ if(sync.checked)document.documentElement.style.scrollBehavior='auto';
  toggle.textContent='Ⅱ Pause scroll';
  toggle.setAttribute('aria-pressed','true');
  raf=requestAnimationFrame(step);
@@ -135,7 +137,7 @@ toggle.addEventListener('click',event=>{
 });
 window.addEventListener('pagehide',stopAutoScroll);
 document.getElementById('top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
-sync.addEventListener('change',()=>{if(sync.checked){stopAutoScroll();lastAudioBeat=-1;}});
+sync.addEventListener('change',()=>{if(sync.checked){stopAutoScroll();lastAudioBeat=-1;status.textContent='Beat sync on · press Start scroll';}else{status.textContent=audio.paused?'Ready to play':'Playing';}});
 </script>
 </body>
 </html>
