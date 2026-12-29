@@ -74,7 +74,8 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 </div>
 <script>
 const audio=document.getElementById('audio'),file=document.getElementById('audioFile'),play=document.getElementById('play'),restart=document.getElementById('restart'),progress=document.getElementById('progress'),hint=document.getElementById('audioHint'),status=document.getElementById('status'),current=document.getElementById('current'),duration=document.getElementById('duration'),sync=document.getElementById('sync'),toggle=document.getElementById('scrollToggle'),speed=document.getElementById('speed');
-const BPM=144,DEFAULT_DURATION=212,BEAT_MS=60000/BPM;\nconst lyricLines=[...document.querySelectorAll('.lyric-line')];
+const BPM=144,DEFAULT_DURATION=212,BEAT_MS=60000/BPM;
+const lyricLines=[...document.querySelectorAll('.lyric-line')];
 document.querySelectorAll('.songpart').forEach(part=>{
  const chordText=part.querySelector('.chords')?.innerText||'';
  const chords=(chordText.match(/\\b(?:G|D|Em|C|Am)\\b/g)||[]);
