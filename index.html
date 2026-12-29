@@ -39,7 +39,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <div class="eyebrow">Guitar practice · Song library</div>
 <h1 id="pageSongTitle">100 Bad Days</h1>
 <p class="sub">Your personal guitar teleprompter. Keep the chords in view and practise at your own pace.</p>
-<div class="tags"><span class="tag" id="capoTag">Capo · fret 3</span><span class="tag" id="tuningTag">Standard tuning</span><span class="tag" id="difficultyTag">Beginner chord shapes</span><span class="tag" id="tempoTag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.1.4</span></div>
+<div class="tags"><span class="tag" id="capoTag">Capo · fret 3</span><span class="tag" id="tuningTag">Standard tuning</span><span class="tag" id="difficultyTag">Beginner chord shapes</span><span class="tag" id="tempoTag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.1.5</span></div>
 </header>
 <div class="player">
 <div class="player-top"><div><div class="player-title">🎧 Song player</div><div class="hint" id="audioHint">AJR — 100 Bad Days · Ready to play</div></div><label class="hint">Add audio <input id="audioFile" type="file" accept="audio/*"></label></div>
@@ -144,10 +144,10 @@ function chooseSong(which){
   document.getElementById('strumPattern').textContent='↓ · ↓ ↑ ↓ · ↓ ↑';document.getElementById('strumHint').textContent='A relaxed 4/4 pattern: Down, Down-Up, Down, Down-Up. Start slowly and follow the recording.';
   document.querySelector('.eyebrow').textContent='Guitar practice · Josiah Queen';
   songNote.textContent='Capo 2 · Standard tuning · Chords: C, G, Em, D. Add the song audio with the Add audio button to practise along.';
-  hint.textContent='Garden in Manhattan · Add audio to begin';
-  audio.removeAttribute('src');audio.load();
+  hint.textContent='Garden in Manhattan · Loading audio';
+  audio.src='./garden-in-manhattan.mp3';audio.load();
   play.disabled=true;restart.disabled=true;progress.disabled=true;progress.value=0;
-  current.textContent='0:00';duration.textContent='0:00';status.textContent='Add Garden in Manhattan audio';
+  current.textContent='0:00';duration.textContent='0:00';status.textContent='Loading Garden in Manhattan';
   calibrationPanel.hidden=true;
   lyricLines=[...gardenMain.querySelectorAll('.lyric-line')];
   currentLyricTimes=[];
