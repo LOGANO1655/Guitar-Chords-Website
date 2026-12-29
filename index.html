@@ -39,7 +39,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <div class="eyebrow">Guitar practice · Song library</div>
 <h1 id="pageSongTitle">100 Bad Days</h1>
 <p class="sub">Your personal guitar teleprompter. Keep the chords in view and practise at your own pace.</p>
-<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.1.4</span></div>
+<div class="tags"><span class="tag" id="capoTag">Capo · fret 3</span><span class="tag" id="tuningTag">Standard tuning</span><span class="tag" id="difficultyTag">Beginner chord shapes</span><span class="tag" id="tempoTag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.1.4</span></div>
 </header>
 <div class="player">
 <div class="player-top"><div><div class="player-title">🎧 Song player</div><div class="hint" id="audioHint">AJR — 100 Bad Days · Ready to play</div></div><label class="hint">Add audio <input id="audioFile" type="file" accept="audio/*"></label></div>
@@ -50,8 +50,8 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 </div>
 <div class="player" style="margin-top:14px">
 <div class="player-title">🥁 Suggested strumming pattern</div>
-<p class="lyrics" style="font-size:1.25rem;font-weight:800;letter-spacing:.12em;color:var(--accent2);margin:8px 0">↓ ↓ ↑ ↑ ↓ ↑</p>
-<div class="hint">Down · Down · Up · Up · Down · Up — start slowly, then build up to the song's tempo.</div>
+<p class="lyrics" id="strumPattern" style="font-size:1.25rem;font-weight:800;letter-spacing:.12em;color:var(--accent2);margin:8px 0">↓ ↓ ↑ ↑ ↓ ↑</p>
+<div class="hint" id="strumHint">Down · Down · Up · Up · Down · Up — start slowly, then build up to the song's tempo.</div>
 </div>
 <nav class="toolbar" aria-label="Practice controls">
 <button class="primary" id="scrollToggle">▶ Start scroll</button>
@@ -86,7 +86,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <section class="songpart"><h2>Verse 2</h2><div class="chords">| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">Florida after dark</span><br><span class="lyric-line">I know it ain't quite Central Park</span><br><span class="lyric-line">But there's souls in my hometown You wanna reach</span><br><span class="lyric-line">So God use me where You have me</span></p></section>
 <section class="songpart"><h2>Chorus</h2><div class="chords">| Cadd9 | G | D | Em D |<br>| Cadd9 | G | D | D |<br>| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">I'll be a garden in Manhattan</span><br><span class="lyric-line">Be a river where it's dry</span><br><span class="lyric-line">When my friends can't find the road</span><br><span class="lyric-line">I'll be a roadside welcome sign</span><br><span class="lyric-line">Sunshine in Seattle, be a cool breeze in July</span><br><span class="lyric-line">Light in the darkness</span><br><span class="lyric-line">I'll be a garden</span><br><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A flower in the concrete</span><br><span class="lyric-line">If that's where You want me</span></p></section>
 <section class="songpart"><h2>Bridge</h2><div class="chords">| Cadd9 | G | Em | D |<br>| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">Give me holy confidence</span><br><span class="lyric-line">I don't care the consequence</span><br><span class="lyric-line">I can't keep You all to myself (to myself)</span><br><span class="lyric-line">It goes against my common sense</span><br><span class="lyric-line">But I refuse to run from it</span><br><span class="lyric-line">I can't keep You all to myself (to myself, hey)</span></p></section>
-<section class="songpart"><h2>Final Chorus</h2><div class="chords">| Cadd9 | G | D | Em D |<br>| Cadd9 | G | D | D |<br>| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">I'll be a garden in Manhattan</span><br><span class="lyric-line">Be a river where it's dry</span><br><span class="lyric-line">My friends can't find the road</span><br><span class="lyric-line">I'll be a roadside welcome sign</span><br><span class="lyric-line">Sunshine in Seattle, be a cool breeze in July</span><br><span class="lyric-line">Light in the darkness</span><br><span class="lyric-line">I'll be a garden</span><br><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A flower in the concrete</span><br><span class="lyric-line">If that's where You want me</span></p></section>
+<section class="songpart"><h2>Final Chorus</h2><div class="chords">| Cadd9 | G | D | Em D |<br>| Cadd9 | G | D | D |<br>| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">I'll be a garden in Manhattan</span><br><span class="lyric-line">Be a river where it's dry</span><br><span class="lyric-line">When my friends can't find the road</span><br><span class="lyric-line">I'll be a roadside welcome sign</span><br><span class="lyric-line">Sunshine in Seattle, be a cool breeze in July</span><br><span class="lyric-line">Light in the darkness</span><br><span class="lyric-line">I'll be a garden</span><br><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A flower in the concrete</span><br><span class="lyric-line">If that's where You want me</span></p></section>
 <section class="songpart"><h2>Outro</h2><div class="chords">| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A flower in the concrete</span><br><span class="lyric-line">If that's where You want me</span></p></section>
 </main>
 <p class="tip">Tip: use Start scroll for hands-free practice, or turn on Follow audio to move through the page as the track plays. Follow audio is an approximate page-follow feature, not word-by-word lyric syncing.</p>
@@ -140,6 +140,8 @@ function chooseSong(which){
  if(which==='garden'){
   badDaysMain.hidden=true;gardenMain.hidden=false;
   pageSongTitle.textContent='Garden in Manhattan';
+  document.getElementById('capoTag').textContent='Capo · fret 2';document.getElementById('tuningTag').textContent='Standard tuning';document.getElementById('difficultyTag').textContent='Beginner chord shapes';document.getElementById('tempoTag').textContent='Tempo · approx. 124 BPM';
+  document.getElementById('strumPattern').textContent='↓ · ↓ ↑ ↓ · ↓ ↑';document.getElementById('strumHint').textContent='A relaxed 4/4 pattern: Down, Down-Up, Down, Down-Up. Start slowly and follow the recording.';
   document.querySelector('.eyebrow').textContent='Guitar practice · Josiah Queen';
   songNote.textContent='Capo 2 · Standard tuning · Chords: Cadd9, G, Em, D. Add the song audio with the Add audio button to practise along.';
   hint.textContent='Garden in Manhattan · Add audio to begin';
@@ -152,6 +154,8 @@ function chooseSong(which){
  }else{
   gardenMain.hidden=true;badDaysMain.hidden=false;
   pageSongTitle.textContent='100 Bad Days';
+  document.getElementById('capoTag').textContent='Capo · fret 3';document.getElementById('tuningTag').textContent='Standard tuning';document.getElementById('difficultyTag').textContent='Beginner chord shapes';document.getElementById('tempoTag').textContent='Tempo · 144 BPM';
+  document.getElementById('strumPattern').textContent='↓ ↓ ↑ ↑ ↓ ↑';document.getElementById('strumHint').textContent='Down · Down · Up · Up · Down · Up — start slowly, then build up to the song\'s tempo.';
   document.querySelector('.eyebrow').textContent='Guitar practice · AJR';
   songNote.textContent='Capo 3 · Standard tuning · Beginner chord shapes · 144 BPM.';
   hint.textContent='AJR — 100 Bad Days · Loading audio';
@@ -178,7 +182,7 @@ audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.dura
 audio.addEventListener('canplay',()=>{play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Ready to play'});
 audio.addEventListener('error',()=>{play.disabled=true;restart.disabled=true;progress.disabled=true;status.textContent='Audio failed to load';hint.textContent='If this persists, use Add audio to select the MP3 from your device.'});
 audio.load();
-audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(Number.isFinite(audio.duration)&&audio.duration>0){const parts=[...document.querySelectorAll('.songpart')];const idx=Math.min(parts.length-1,Math.floor(audio.currentTime/audio.duration*parts.length));parts.forEach((p,i)=>p.classList.toggle('active',i===idx));const adjustedTime=Math.max(0,Math.min(audio.duration,audio.currentTime+Number(lyricOffset.value)));let lineIndex=-1;
+audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(Number.isFinite(audio.duration)&&audio.duration>0){const parts=[...document.querySelectorAll(activeSong==='garden'?'#song-garden .songpart':'#song-bad-days .songpart')];const idx=Math.min(parts.length-1,Math.floor(audio.currentTime/audio.duration*parts.length));parts.forEach((p,i)=>p.classList.toggle('active',i===idx));const adjustedTime=Math.max(0,Math.min(audio.duration,audio.currentTime+Number(lyricOffset.value)));let lineIndex=-1;
 if(currentLyricTimes.length===lyricLines.length){lineIndex=0;for(let i=1;i<currentLyricTimes.length;i++){if(adjustedTime>=currentLyricTimes[i])lineIndex=i;else break;}}
 lyricLines.forEach((line,i)=>line.classList.toggle('active-line',i===lineIndex));
 if(sync.checked&&scrolling&&lineIndex>=0&&lineIndex!==lastFollowLine){lastFollowLine=lineIndex;const line=lyricLines[lineIndex];if(line){const target=Math.max(0,line.getBoundingClientRect().top+window.scrollY-innerHeight*0.42);window.scrollTo({top:target,behavior:'auto'});}}}
