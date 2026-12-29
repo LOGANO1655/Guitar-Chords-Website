@@ -26,7 +26,7 @@ section.songpart{margin:17px 0;padding:21px clamp(16px,4vw,28px);background:var(
 h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
 .chords{display:inline-block;color:var(--accent2);font-weight:800;letter-spacing:.025em;margin:0 0 8px}
 .lyrics{white-space:pre-line;font-size:1.07rem;line-height:1.9;color:#f0eff6;margin:0}
-.placeholder{color:var(--muted);font-style:italic;font-size:.93rem}
+.placeholder{color:var(--muted);font-style:italic;font-size:.93rem}\n.songpart.active{border-color:var(--accent2);box-shadow:0 0 0 2px #83e4d022,0 0 28px #83e4d018}\n.songpart.active h2{color:var(--accent2)}
 .tip{color:var(--muted);font-size:.87rem;margin:24px 4px;text-align:center}
 @media(min-width:650px){.wrap{width:min(900px,100% - 56px);padding-top:48px}.player{padding:22px 24px}}
 </style>
@@ -37,7 +37,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <div class="eyebrow">Guitar practice · AJR</div>
 <h1>100 Bad Days</h1>
 <p class="sub">Your personal guitar teleprompter. Keep the chords in view and practise at your own pace.</p>
-<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.0.1</span></div>
+<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.0.2</span></div>
 </header>
 <div class="player">
 <div class="player-top"><div><div class="player-title">🎧 Song player</div><div class="hint" id="audioHint">AJR — 100 Bad Days · Ready to play</div></div><label class="hint">Add audio <input id="audioFile" type="file" accept="audio/*"></label></div>
@@ -81,7 +81,7 @@ audio.addEventListener('play',()=>{play.textContent='Ⅱ Pause';status.textConte
 audio.addEventListener('pause',()=>{play.textContent='▶ Play';if(!audio.ended)status.textContent='Paused'});
 audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.duration);play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Audio ready';hint.textContent='AJR — 100 Bad Days · Ready to play'});
 audio.addEventListener('canplay',()=>{play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Ready to play'});\naudio.addEventListener('error',()=>{status.textContent='Audio could not load — refresh the page';hint.textContent='The audio file could not be reached. Try refreshing.'});\naudio.load();
-audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(sync.checked&&Number.isFinite(audio.duration)&&audio.duration>0){const beat=Math.floor(audio.currentTime*BPM/60);if(beat!==lastAudioBeat){lastAudioBeat=beat;const totalBeats=Math.max(1,Math.ceil(audio.duration*BPM/60));const max=document.documentElement.scrollHeight-innerHeight;window.scrollTo(0,max*Math.min(1,beat/totalBeats));}}});
+audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(Number.isFinite(audio.duration)&&audio.duration>0){const parts=[...document.querySelectorAll('.songpart')];const idx=Math.min(parts.length-1,Math.floor(audio.currentTime/audio.duration*parts.length));parts.forEach((p,i)=>p.classList.toggle('active',i===idx));}\nif(sync.checked&&Number.isFinite(audio.duration)&&audio.duration>0){const beat=Math.floor(audio.currentTime*BPM/60);if(beat!==lastAudioBeat){lastAudioBeat=beat;const totalBeats=Math.max(1,Math.ceil(audio.duration*BPM/60));const max=document.documentElement.scrollHeight-innerHeight;window.scrollTo(0,max*Math.min(1,beat/totalBeats));}}});
 progress.addEventListener('input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(progress.value)/1000*audio.duration});
 function step(t){if(!scrolling)return;if(!last){last=t;beatElapsed=0;const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:DEFAULT_DURATION;const totalBeats=Math.max(1,Math.ceil(duration*BPM/60));beatDistance=(document.documentElement.scrollHeight-innerHeight)/totalBeats;}else{beatElapsed+=Math.min(t-last,100);while(beatElapsed>=BEAT_MS){beatElapsed-=BEAT_MS;window.scrollBy(0,beatDistance*Number(speed.value));}}last=t;raf=requestAnimationFrame(step)}
 toggle.addEventListener('click',()=>{scrolling=!scrolling;toggle.textContent=scrolling?'Ⅱ Pause scroll':'▶ Start scroll';if(scrolling){last=0;raf=requestAnimationFrame(step)}else cancelAnimationFrame(raf)});
