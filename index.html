@@ -78,7 +78,7 @@ const BPM=144,DEFAULT_DURATION=212,BEAT_MS=60000/BPM;
 const lyricLines=[...document.querySelectorAll('.lyric-line')];
 document.querySelectorAll('.songpart').forEach(part=>{
  const chordText=part.querySelector('.chords')?.innerText||'';
- const chords=[...chordText.matchAll(/\\b(?:G|D|Em|C|Am)\\b/g)].map(m=>m[0]);
+ const chords=[...chordText.matchAll(/\b(?:G|D|Em|C|Am)\b/g)].map(m=>m[0]);
  const lines=[...part.querySelectorAll('.lyric-line')];
  const words=lines.map(line=>line.textContent.trim().split(/\\s+/));
  const total=words.reduce((n,line)=>n+line.length,0);
