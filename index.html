@@ -41,7 +41,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 </header>
 <div class="player">
 <div class="player-top"><div><div class="player-title">🎧 Song player</div><div class="hint" id="audioHint">AJR — 100 Bad Days · Ready to play</div></div><label class="hint">Add audio <input id="audioFile" type="file" accept="audio/*"></label></div>
-<audio id="audio" src="AJR%20-%20100%20Bad%20Days%20.mp3" preload="metadata"></audio>
+<audio id="audio" src="https://raw.githubusercontent.com/LOGANO1655/Guitar-Chords-Website/main/AJR%20-%20100%20Bad%20Days%20.mp3" preload="metadata"></audio>
 <div class="player-controls"><button class="primary" id="play" disabled>▶ Play</button><button id="restart" disabled>↺ Restart</button><span class="hint" id="status">No audio loaded</span></div>
 <input class="progress" id="progress" type="range" min="0" max="1000" value="0" aria-label="Audio position" disabled>
 <div class="times"><span id="current">0:00</span><span id="duration">0:00</span></div>
@@ -74,7 +74,7 @@ play.addEventListener('click',async()=>{if(audio.paused){try{await audio.play()}
 restart.addEventListener('click',()=>{audio.currentTime=0;audio.play().catch(()=>{});});
 audio.addEventListener('play',()=>{play.textContent='Ⅱ Pause';status.textContent='Playing'});
 audio.addEventListener('pause',()=>{play.textContent='▶ Play';if(!audio.ended)status.textContent='Paused'});
-audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.duration);play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Audio ready';});
+audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.duration);play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Audio ready';hint.textContent='AJR — 100 Bad Days · Ready to play'});\naudio.addEventListener('canplay',()=>{play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Ready to play'});\naudio.addEventListener('error',()=>{status.textContent='Audio could not load — refresh the page';hint.textContent='The audio file could not be reached. Try refreshing.'});\naudio.load();
 audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(sync.checked&&Number.isFinite(audio.duration)&&audio.duration>0){const beat=Math.floor(audio.currentTime*BPM/60);if(beat!==lastAudioBeat){lastAudioBeat=beat;const totalBeats=Math.max(1,Math.ceil(audio.duration*BPM/60));const max=document.documentElement.scrollHeight-innerHeight;window.scrollTo(0,max*Math.min(1,beat/totalBeats));}}});
 progress.addEventListener('input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(progress.value)/1000*audio.duration});
 function step(t){if(!scrolling)return;if(!last){last=t;beatElapsed=0;const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:DEFAULT_DURATION;const totalBeats=Math.max(1,Math.ceil(duration*BPM/60));beatDistance=(document.documentElement.scrollHeight-innerHeight)/totalBeats;}else{beatElapsed+=Math.min(t-last,100);while(beatElapsed>=BEAT_MS){beatElapsed-=BEAT_MS;window.scrollBy(0,beatDistance*Number(speed.value));}}last=t;raf=requestAnimationFrame(step)}
