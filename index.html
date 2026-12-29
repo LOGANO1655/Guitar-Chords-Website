@@ -58,6 +58,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <button id="top">↑ Top</button>
 <label>Scroll speed <select id="speed"><option value="0.35">Slow</option><option value="0.7" selected>Medium</option><option value="1.1">Fast</option><option value="1.7">Very fast</option></select></label>
 <label><input id="sync" type="checkbox"> Beat-sync to audio</label>
+<label>Lyric timing <input id="lyricOffset" type="range" min="-5" max="5" step="0.1" value="0" style="width:105px"><span id="lyricOffsetLabel">0.0s</span></label>
 </nav>
 <main id="song">
 <section class="songpart"><h2>Intro</h2><div class="chords">| G | G |</div><p class="lyrics placeholder">Play the intro pattern.</p></section>
@@ -73,7 +74,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <p class="tip">Tip: use Start scroll for hands-free practice, or turn on Follow audio to move through the page as the track plays. Follow audio is an approximate page-follow feature, not word-by-word lyric syncing.</p>
 </div>
 <script>
-const audio=document.getElementById('audio'),file=document.getElementById('audioFile'),play=document.getElementById('play'),restart=document.getElementById('restart'),progress=document.getElementById('progress'),hint=document.getElementById('audioHint'),status=document.getElementById('status'),current=document.getElementById('current'),duration=document.getElementById('duration'),sync=document.getElementById('sync'),toggle=document.getElementById('scrollToggle'),speed=document.getElementById('speed');
+const audio=document.getElementById('audio'),file=document.getElementById('audioFile'),play=document.getElementById('play'),restart=document.getElementById('restart'),progress=document.getElementById('progress'),hint=document.getElementById('audioHint'),status=document.getElementById('status'),current=document.getElementById('current'),duration=document.getElementById('duration'),sync=document.getElementById('sync'),lyricOffset=document.getElementById('lyricOffset'),lyricOffsetLabel=document.getElementById('lyricOffsetLabel'),toggle=document.getElementById('scrollToggle'),speed=document.getElementById('speed');
 const BPM=144,DEFAULT_DURATION=212,BEAT_MS=60000/BPM;
 const lyricLines=[...document.querySelectorAll('.lyric-line')];
 document.querySelectorAll('.songpart').forEach(part=>{
@@ -108,8 +109,9 @@ audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.dura
 audio.addEventListener('canplay',()=>{play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Ready to play'});
 audio.addEventListener('error',()=>{play.disabled=true;restart.disabled=true;progress.disabled=true;status.textContent='Audio failed to load';hint.textContent='If this persists, use Add audio to select the MP3 from your device.'});
 audio.load();
-audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(Number.isFinite(audio.duration)&&audio.duration>0){const parts=[...document.querySelectorAll('.songpart')];const idx=Math.min(parts.length-1,Math.floor(audio.currentTime/audio.duration*parts.length));parts.forEach((p,i)=>p.classList.toggle('active',i===idx));const lineIndex=Math.min(lyricLines.length-1,Math.floor(audio.currentTime/audio.duration*lyricLines.length));lyricLines.forEach((line,i)=>line.classList.toggle('active-line',i===lineIndex));}
+audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(Number.isFinite(audio.duration)&&audio.duration>0){const parts=[...document.querySelectorAll('.songpart')];const idx=Math.min(parts.length-1,Math.floor(audio.currentTime/audio.duration*parts.length));parts.forEach((p,i)=>p.classList.toggle('active',i===idx));const adjustedTime=Math.max(0,Math.min(audio.duration,audio.currentTime+Number(lyricOffset.value)));const lineIndex=Math.min(lyricLines.length-1,Math.floor(adjustedTime/audio.duration*lyricLines.length));lyricLines.forEach((line,i)=>line.classList.toggle('active-line',i===lineIndex));}
 });
+lyricOffset.addEventListener('input',()=>{lyricOffsetLabel.textContent=(Number(lyricOffset.value)>0?'+':'')+Number(lyricOffset.value).toFixed(1)+'s'});
 progress.addEventListener('input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(progress.value)/1000*audio.duration});
 function step(t){if(!scrolling)return;if(sync.checked){if(Number.isFinite(audio.duration)&&audio.duration>0&&!audio.paused){const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);const target=max*Math.min(1,audio.currentTime/audio.duration);window.scrollTo(0,target);}last=t;}else if(!last){last=t;beatElapsed=0;const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:DEFAULT_DURATION;const totalBeats=Math.max(1,Math.ceil(duration*BPM/60));beatDistance=(document.documentElement.scrollHeight-innerHeight)/totalBeats;}else{beatElapsed+=Math.min(t-last,100);while(beatElapsed>=BEAT_MS){beatElapsed-=BEAT_MS;window.scrollBy(0,beatDistance*Number(speed.value));}last=t;}raf=requestAnimationFrame(step)}
 function stopAutoScroll(){
