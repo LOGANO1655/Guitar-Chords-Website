@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101018">
-<title>100 Bad Days — Guitar Practice</title>
+<title>Guitar Practice — Song Library</title>
 <style>
 :root{color-scheme:dark;--bg:#0d0e15;--panel:#171923;--panel2:#202331;--ink:#f5f4fb;--muted:#a6a8ba;--line:#303346;--accent:#b8a1ff;--accent2:#83e4d0}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#30244c 0,transparent 48%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -36,10 +36,10 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <body>
 <div class="wrap">
 <header class="hero">
-<div class="eyebrow">Guitar practice · AJR</div>
-<h1>100 Bad Days</h1>
+<div class="eyebrow">Guitar practice · Song library</div>
+<h1 id="pageSongTitle">100 Bad Days</h1>
 <p class="sub">Your personal guitar teleprompter. Keep the chords in view and practise at your own pace.</p>
-<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.1.3</span></div>
+<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.1.4</span></div>
 </header>
 <div class="player">
 <div class="player-top"><div><div class="player-title">🎧 Song player</div><div class="hint" id="audioHint">AJR — 100 Bad Days · Ready to play</div></div><label class="hint">Add audio <input id="audioFile" type="file" accept="audio/*"></label></div>
@@ -66,7 +66,8 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
  <div class="player-controls"><button id="calibrationStart">Start calibration</button><button id="markLyric" class="primary" disabled>Mark next lyric</button><button id="undoMark" disabled>Undo</button><button id="clearMarks">Clear timing</button></div>
  <div class="hint" id="calibrationCount">0 lyric lines timed</div>
 </div>
-<main id="song">
+<div class="player" style="margin-top:14px"><div class="player-title">🎵 Choose a song</div><label class="hint" for="songPicker">Song <select id="songPicker"><option value="bad-days">100 Bad Days — AJR</option><option value="garden">Garden in Manhattan — Josiah Queen</option></select></label><p class="hint" id="songNote">Choose a song to load its chords and practice page. More songs can be added here later.</p></div>
+<main id="song-bad-days">
 <section class="songpart"><h2>Intro</h2><div class="chords">| G | G |</div><p class="lyrics placeholder">Play the intro pattern.</p></section>
 <section class="songpart"><h2>Verse 1</h2><div class="chords">| G | D |<br>| C | G |<br>| Am | Em | Am | G |</div><p class="lyrics"><span class="lyric-line">Remember when we all got drunk?</span><br><span class="lyric-line">I ended up with two broke thumbs</span><br><span class="lyric-line">Oh my God I felt so dumb, lucky me</span><br><span class="lyric-line">I wrote a song that no one knows</span><br><span class="lyric-line">I played a show and no one showed</span><br><span class="lyric-line">Oh my God I felt so alone, lucky me</span></p></section>
 <section class="songpart"><h2>Pre-Chorus</h2><div class="chords">| Am | Em | C | Em |<br>| Am | Em | C | Em |</div><p class="lyrics"><span class="lyric-line">When all is going wrong</span><br><span class="lyric-line">And you\u2019re scared as hell</span><br><span class="lyric-line">Watcha gonna do</span><br><span class="lyric-line">Who you gonna tell</span></p></section>
@@ -77,6 +78,17 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <section class="songpart"><h2>Bridge / Post-Chorus</h2><div class="chords">| G | D | Em | D |<br>| C | G | Am | C |</div><p class="lyrics"><span class="lyric-line">(La, da-da-da-da-da-da-da-da-da, da da</span><br><span class="lyric-line">La, da-da-da-da-da-da-da-da-da, da da)</span><br><span class="lyric-line">No I ain\u2019t scared of you</span><br><span class="lyric-line">No I ain\u2019t scared of you no more</span><br><br><span class="lyric-line">(Screw your thing, it goes like this)</span><br><br><span class="lyric-line">No I ain\u2019t scared of you</span><br><span class="lyric-line">No I ain\u2019t scared of you</span></p></section>
 <section class="songpart"><h2>Final Chorus</h2><div class="chords">| G | D | Em | D |<br>| C | G | Am | C |</div><p class="lyrics"><span class="lyric-line">A 100 bad days made</span><br><span class="lyric-line">A 100 good stories</span><br><span class="lyric-line">A 100 good stories make me</span><br><span class="lyric-line">Interesting at parties, yeah</span><br><span class="lyric-line">No I ain\u2019t scared of you</span><br><span class="lyric-line">No I ain\u2019t scared of you</span><br><br><span class="lyric-line">A 100 bad days made</span><br><span class="lyric-line">A 100 good stories</span><br><span class="lyric-line">A 100 good stories make me</span><br><span class="lyric-line">Interesting at parties, yeah</span><br><span class="lyric-line">No I ain\u2019t scared of you</span><br><span class="lyric-line">No I ain\u2019t scared of you no more</span></p></section>
 </main>
+
+<main id="song-garden" hidden>
+<section class="songpart"><h2>Intro</h2><div class="chords">| Cadd9 |</div><p class="lyrics placeholder">Let the intro ring out.</p></section>
+<section class="songpart"><h2>Verse 1</h2><div class="chords">| Cadd9 | G | Em | D |<br>| Cadd9 | G | Em | D | D |</div><p class="lyrics"><span class="lyric-line">On the crowded streets</span><br><span class="lyric-line">All the people that I see</span><br><span class="lyric-line">Want them to know the Jesus that I know</span><br><span class="lyric-line">If I'm the closest thing to a Bible that they read</span><br><span class="lyric-line">Let the words they read be what You wrote</span><br><span class="lyric-line">Father, help me to go</span></p></section>
+<section class="songpart"><h2>Chorus</h2><div class="chords">| Cadd9 | G | D | Em D |<br>| Cadd9 | G | D | D |<br>| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">I'll be a garden in Manhattan</span><br><span class="lyric-line">Be a river where it's dry</span><br><span class="lyric-line">When my friends can't find the road</span><br><span class="lyric-line">I'll be a roadside welcome sign</span><br><span class="lyric-line">Sunshine in Seattle, be a cool breeze in July</span><br><span class="lyric-line">Light in the darkness</span><br><span class="lyric-line">I'll be a garden</span><br><span class="lyric-line">A garden in Manhattan</span></p></section>
+<section class="songpart"><h2>Verse 2</h2><div class="chords">| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">Florida after dark</span><br><span class="lyric-line">I know it ain't quite Central Park</span><br><span class="lyric-line">But there's souls in my hometown You wanna reach</span><br><span class="lyric-line">So God use me where You have me</span></p></section>
+<section class="songpart"><h2>Chorus</h2><div class="chords">| Cadd9 | G | D | Em D |<br>| Cadd9 | G | D | D |<br>| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">I'll be a garden in Manhattan</span><br><span class="lyric-line">Be a river where it's dry</span><br><span class="lyric-line">When my friends can't find the road</span><br><span class="lyric-line">I'll be a roadside welcome sign</span><br><span class="lyric-line">Sunshine in Seattle, be a cool breeze in July</span><br><span class="lyric-line">Light in the darkness</span><br><span class="lyric-line">I'll be a garden</span><br><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A flower in the concrete</span><br><span class="lyric-line">If that's where You want me</span></p></section>
+<section class="songpart"><h2>Bridge</h2><div class="chords">| Cadd9 | G | Em | D |<br>| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">Give me holy confidence</span><br><span class="lyric-line">I don't care the consequence</span><br><span class="lyric-line">I can't keep You all to myself (to myself)</span><br><span class="lyric-line">It goes against my common sense</span><br><span class="lyric-line">But I refuse to run from it</span><br><span class="lyric-line">I can't keep You all to myself (to myself, hey)</span></p></section>
+<section class="songpart"><h2>Final Chorus</h2><div class="chords">| Cadd9 | G | D | Em D |<br>| Cadd9 | G | D | D |<br>| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">I'll be a garden in Manhattan</span><br><span class="lyric-line">Be a river where it's dry</span><br><span class="lyric-line">My friends can't find the road</span><br><span class="lyric-line">I'll be a roadside welcome sign</span><br><span class="lyric-line">Sunshine in Seattle, be a cool breeze in July</span><br><span class="lyric-line">Light in the darkness</span><br><span class="lyric-line">I'll be a garden</span><br><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A flower in the concrete</span><br><span class="lyric-line">If that's where You want me</span></p></section>
+<section class="songpart"><h2>Outro</h2><div class="chords">| Cadd9 | G | Em | D |</div><p class="lyrics"><span class="lyric-line">A garden in Manhattan</span><br><span class="lyric-line">A flower in the concrete</span><br><span class="lyric-line">If that's where You want me</span></p></section>
+</main>
 <p class="tip">Tip: use Start scroll for hands-free practice, or turn on Follow audio to move through the page as the track plays. Follow audio is an approximate page-follow feature, not word-by-word lyric syncing.</p>
 </div>
 <script>
@@ -86,12 +98,16 @@ const calibrationKey='ajr100badDaysLyricTimesV1';
 const calibrationStart=document.getElementById('calibrationStart'),markLyric=document.getElementById('markLyric'),undoMark=document.getElementById('undoMark'),clearMarks=document.getElementById('clearMarks'),calibrationHint=document.getElementById('calibrationHint'),calibrationCount=document.getElementById('calibrationCount');
 let calibrationTimes=[];try{calibrationTimes=JSON.parse(localStorage.getItem(calibrationKey)||'[]');if(!Array.isArray(calibrationTimes))calibrationTimes=[];}catch(e){calibrationTimes=[];}
 let calibrationIndex=0,calibrating=false;
-const lyricLines=[...document.querySelectorAll('.lyric-line')];
+let activeSong='bad-days';
+const badDaysMain=document.getElementById('song-bad-days'),gardenMain=document.getElementById('song-garden'),songPicker=document.getElementById('songPicker'),pageSongTitle=document.getElementById('pageSongTitle'),songNote=document.getElementById('songNote'),calibrationPanel=document.getElementById('calibrationPanel');
+let lyricLines=[...badDaysMain.querySelectorAll('.lyric-line')];
+const badDaysTimes=[4.1,7.18,10.67,17.2,20.43,24.04,32.19,34.18,38.9,40.39,42.26,42.65,44.94,46.69,47.99,50.03,51.6,53.36,54.89,56.87,59.99,80.32,83.22,87.3,93.85,96.4,100.12,103.92,108.25,110.02,115.06,116.8,118.79,119.18,121.55,123.38,124.69,126.55,127.94,129.74,131.54,133.54,136.49,140.04,143.21,146.97,150.12,164.82,173.54,177.06,179.67,181.09,182.88,184.42,186.82,189.68,193.18,194.7,196.1,197.86,200.23,203.56];
+let currentLyricTimes=badDaysTimes;
 document.querySelectorAll('.songpart').forEach(part=>{
  const chordText=part.querySelector('.chords')?.innerText||'';
- const chords=[...chordText.matchAll(/\b(?:G|D|Em|C|Am)\b/g)].map(m=>m[0]);
+ const chords=[...chordText.matchAll(/\b(?:Cadd9|G\/B|Em7|D\/F#|G|D|Em|C|Am)\b/g)].map(m=>m[0]);
  const lines=[...part.querySelectorAll('.lyric-line')];
- const words=lines.map(line=>line.textContent.trim().split(/\\s+/));
+ const words=lines.map(line=>line.textContent.trim().split(/\s+/));
  const total=words.reduce((n,line)=>n+line.length,0);
  let wordCursor=0, chordCursor=0;
  lines.forEach((line,lineIndex)=>{
@@ -115,17 +131,57 @@ calibrationStart.addEventListener('click',()=>{calibrationTimes=[];calibrationIn
 markLyric.addEventListener('click',()=>{if(!calibrating||!Number.isFinite(audio.currentTime))return;if(calibrationIndex>=lyricLines.length){calibrating=false;updateCalibrationUI();return;}calibrationTimes[calibrationIndex]=audio.currentTime;calibrationIndex++;saveCalibration();if(calibrationIndex>=lyricLines.length){calibrating=false;updateCalibrationUI();}});
 undoMark.addEventListener('click',()=>{if(!calibrationTimes.length)return;calibrationTimes.pop();calibrationIndex=calibrationTimes.length;calibrating=true;saveCalibration();});
 clearMarks.addEventListener('click',()=>{calibrationTimes=[];calibrationIndex=0;calibrating=false;saveCalibration();});
+
+function chooseSong(which){
+ activeSong=which;
+ stopAutoScroll();
+ audio.pause();
+ file.value='';
+ if(which==='garden'){
+  badDaysMain.hidden=true;gardenMain.hidden=false;
+  pageSongTitle.textContent='Garden in Manhattan';
+  document.querySelector('.eyebrow').textContent='Guitar practice · Josiah Queen';
+  songNote.textContent='Capo 2 · Standard tuning · Chords: Cadd9, G, Em, D. Add the song audio with the Add audio button to practise along.';
+  hint.textContent='Garden in Manhattan · Add audio to begin';
+  audio.removeAttribute('src');audio.load();
+  play.disabled=true;restart.disabled=true;progress.disabled=true;progress.value=0;
+  current.textContent='0:00';duration.textContent='0:00';status.textContent='Add Garden in Manhattan audio';
+  calibrationPanel.hidden=true;
+  lyricLines=[...gardenMain.querySelectorAll('.lyric-line')];
+  currentLyricTimes=[];
+ }else{
+  gardenMain.hidden=true;badDaysMain.hidden=false;
+  pageSongTitle.textContent='100 Bad Days';
+  document.querySelector('.eyebrow').textContent='Guitar practice · AJR';
+  songNote.textContent='Capo 3 · Standard tuning · Beginner chord shapes · 144 BPM.';
+  hint.textContent='AJR — 100 Bad Days · Loading audio';
+  audio.src='./AJR%20-%20100%20Bad%20Days%20.mp3';audio.load();
+  play.disabled=true;restart.disabled=true;progress.disabled=true;progress.value=0;
+  current.textContent='0:00';duration.textContent='0:00';status.textContent='Loading audio';
+  calibrationPanel.hidden=false;
+  lyricLines=[...badDaysMain.querySelectorAll('.lyric-line')];
+  currentLyricTimes=badDaysTimes;
+ }
+ lastFollowLine=-1;
+ lyricLines.forEach(line=>line.classList.remove('active-line'));
+ window.scrollTo({top:0,behavior:'auto'});
+}
+songPicker.addEventListener('change',()=>chooseSong(songPicker.value));
+
 const fmt=s=>{if(!Number.isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
 file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);audio.src=objectUrl;audio.load();hint.textContent=f.name;status.textContent='Audio ready';play.disabled=false;restart.disabled=false;progress.disabled=false});
 play.addEventListener('click',async()=>{if(audio.paused){try{await audio.play()}catch(e){status.textContent='Could not play this file'}}else audio.pause()});
 restart.addEventListener('click',()=>{audio.currentTime=0;audio.play().catch(()=>{});});
 audio.addEventListener('play',()=>{play.textContent='Ⅱ Pause';status.textContent='Playing'});
 audio.addEventListener('pause',()=>{play.textContent='▶ Play';if(!audio.ended)status.textContent='Paused'});
-audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.duration);play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Audio ready';hint.textContent='AJR — 100 Bad Days · Ready to play'});
+audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.duration);play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Audio ready';hint.textContent=activeSong==='bad-days'?'AJR — 100 Bad Days · Ready to play':'Garden in Manhattan · Audio ready'});
 audio.addEventListener('canplay',()=>{play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Ready to play'});
 audio.addEventListener('error',()=>{play.disabled=true;restart.disabled=true;progress.disabled=true;status.textContent='Audio failed to load';hint.textContent='If this persists, use Add audio to select the MP3 from your device.'});
 audio.load();
-audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(Number.isFinite(audio.duration)&&audio.duration>0){const parts=[...document.querySelectorAll('.songpart')];const idx=Math.min(parts.length-1,Math.floor(audio.currentTime/audio.duration*parts.length));parts.forEach((p,i)=>p.classList.toggle('active',i===idx));const adjustedTime=Math.max(0,Math.min(audio.duration,audio.currentTime+Number(lyricOffset.value)));const lyricTimes=[4.1,7.18,10.67,17.2,20.43,24.04,32.19,34.18,38.9,40.39,42.26,42.65,44.94,46.69,47.99,50.03,51.6,53.36,54.89,56.87,59.99,80.32,83.22,87.3,93.85,96.4,100.12,103.92,108.25,110.02,115.06,116.8,118.79,119.18,121.55,123.38,124.69,126.55,127.94,129.74,131.54,133.54,136.49,140.04,143.21,146.97,150.12,164.82,173.54,177.06,179.67,181.09,182.88,184.42,186.82,189.68,193.18,194.7,196.1,197.86,200.23,203.56];let lineIndex=0;for(let i=1;i<lyricTimes.length;i++){if(adjustedTime>=lyricTimes[i])lineIndex=i;else break;}lineIndex=Math.min(lyricLines.length-1,lineIndex);lyricLines.forEach((line,i)=>line.classList.toggle('active-line',i===lineIndex));if(sync.checked&&scrolling&&lineIndex!==lastFollowLine){lastFollowLine=lineIndex;const line=lyricLines[lineIndex];if(line){const target=Math.max(0,line.getBoundingClientRect().top+window.scrollY-innerHeight*0.42);window.scrollTo({top:target,behavior:'auto'});}}}
+audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(Number.isFinite(audio.duration)&&audio.duration>0){const parts=[...document.querySelectorAll('.songpart')];const idx=Math.min(parts.length-1,Math.floor(audio.currentTime/audio.duration*parts.length));parts.forEach((p,i)=>p.classList.toggle('active',i===idx));const adjustedTime=Math.max(0,Math.min(audio.duration,audio.currentTime+Number(lyricOffset.value)));let lineIndex=-1;
+if(currentLyricTimes.length===lyricLines.length){lineIndex=0;for(let i=1;i<currentLyricTimes.length;i++){if(adjustedTime>=currentLyricTimes[i])lineIndex=i;else break;}}
+lyricLines.forEach((line,i)=>line.classList.toggle('active-line',i===lineIndex));
+if(sync.checked&&scrolling&&lineIndex>=0&&lineIndex!==lastFollowLine){lastFollowLine=lineIndex;const line=lyricLines[lineIndex];if(line){const target=Math.max(0,line.getBoundingClientRect().top+window.scrollY-innerHeight*0.42);window.scrollTo({top:target,behavior:'auto'});}}}
 });
 lyricOffset.addEventListener('input',()=>{lyricOffsetLabel.textContent=(Number(lyricOffset.value)>0?'+':'')+Number(lyricOffset.value).toFixed(1)+'s'});
 progress.addEventListener('input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(progress.value)/1000*audio.duration});
