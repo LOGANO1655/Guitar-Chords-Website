@@ -39,7 +39,7 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <div class="eyebrow">Guitar practice · AJR</div>
 <h1>100 Bad Days</h1>
 <p class="sub">Your personal guitar teleprompter. Keep the chords in view and practise at your own pace.</p>
-<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.1.2</span></div>
+<div class="tags"><span class="tag">Capo · fret 3</span><span class="tag">Standard tuning</span><span class="tag">Beginner chord shapes</span><span class="tag">Tempo · 144 BPM</span><span class="tag" id="siteVersion">Version · 1.1.3</span></div>
 </header>
 <div class="player">
 <div class="player-top"><div><div class="player-title">🎧 Song player</div><div class="hint" id="audioHint">AJR — 100 Bad Days · Ready to play</div></div><label class="hint">Add audio <input id="audioFile" type="file" accept="audio/*"></label></div>
@@ -60,6 +60,12 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <label><input id="sync" type="checkbox"> Follow highlighted lyrics</label>
 <label>Lyric timing <input id="lyricOffset" type="range" min="-5" max="5" step="0.1" value="0" style="width:105px"><span id="lyricOffsetLabel">0.0s</span></label>
 </nav>
+<div class="player" style="margin-top:12px" id="calibrationPanel">
+ <div class="player-title">🎯 Lyric timing calibration</div>
+ <p class="hint" id="calibrationHint">Play the song from the beginning. Tap Start calibration, then tap Mark next lyric whenever the next line begins.</p>
+ <div class="player-controls"><button id="calibrationStart">Start calibration</button><button id="markLyric" class="primary" disabled>Mark next lyric</button><button id="undoMark" disabled>Undo</button><button id="clearMarks">Clear timing</button></div>
+ <div class="hint" id="calibrationCount">0 lyric lines timed</div>
+</div>
 <main id="song">
 <section class="songpart"><h2>Intro</h2><div class="chords">| G | G |</div><p class="lyrics placeholder">Play the intro pattern.</p></section>
 <section class="songpart"><h2>Verse 1</h2><div class="chords">| G | D |<br>| C | G |<br>| Am | Em | Am | G |</div><p class="lyrics"><span class="lyric-line">Remember when we all got drunk?</span><br><span class="lyric-line">I ended up with two broke thumbs</span><br><span class="lyric-line">Oh my God I felt so dumb, lucky me</span><br><span class="lyric-line">I wrote a song that no one knows</span><br><span class="lyric-line">I played a show and no one showed</span><br><span class="lyric-line">Oh my God I felt so alone, lucky me</span></p></section>
@@ -71,12 +77,44 @@ h2{font-size:1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acce
 <section class="songpart"><h2>Bridge / Post-Chorus</h2><div class="chords">| G | D | Em | D |<br>| C | G | Am | C |</div><p class="lyrics"><span class="lyric-line">(La, da-da-da-da-da-da-da-da-da, da da</span><br><span class="lyric-line">La, da-da-da-da-da-da-da-da-da, da da)</span><br><span class="lyric-line">No I ain\u2019t scared of you</span><br><span class="lyric-line">No I ain\u2019t scared of you no more</span><br><br><span class="lyric-line">(Screw your thing, it goes like this)</span><br><br><span class="lyric-line">No I ain\u2019t scared of you</span><br><span class="lyric-line">No I ain\u2019t scared of you</span></p></section>
 <section class="songpart"><h2>Final Chorus</h2><div class="chords">| G | D | Em | D |<br>| C | G | Am | C |</div><p class="lyrics"><span class="lyric-line">A 100 bad days made</span><br><span class="lyric-line">A 100 good stories</span><br><span class="lyric-line">A 100 good stories make me</span><br><span class="lyric-line">Interesting at parties, yeah</span><br><span class="lyric-line">No I ain\u2019t scared of you</span><br><span class="lyric-line">No I ain\u2019t scared of you</span><br><br><span class="lyric-line">A 100 bad days made</span><br><span class="lyric-line">A 100 good stories</span><br><span class="lyric-line">A 100 good stories make me</span><br><span class="lyric-line">Interesting at parties, yeah</span><br><span class="lyric-line">No I ain\u2019t scared of you</span><br><span class="lyric-line">No I ain\u2019t scared of you no more</span></p></section>
 </main>
-<p class="tip">Tip: turn on Follow highlighted lyrics and Start scroll to follow the song. Lyric highlights use individual timestamps matched to the recording; small differences may remain if your audio version has a different intro or edit.</p>
+<p class="tip">Tip: use Start scroll for hands-free practice, or turn on Follow audio to move through the page as the track plays. Follow audio is an approximate page-follow feature, not word-by-word lyric syncing.</p>
 </div>
 <script>
 const audio=document.getElementById('audio'),file=document.getElementById('audioFile'),play=document.getElementById('play'),restart=document.getElementById('restart'),progress=document.getElementById('progress'),hint=document.getElementById('audioHint'),status=document.getElementById('status'),current=document.getElementById('current'),duration=document.getElementById('duration'),sync=document.getElementById('sync'),lyricOffset=document.getElementById('lyricOffset'),lyricOffsetLabel=document.getElementById('lyricOffsetLabel'),toggle=document.getElementById('scrollToggle'),speed=document.getElementById('speed');
 const BPM=144,DEFAULT_DURATION=212,BEAT_MS=60000/BPM;
+const calibrationKey='ajr100badDaysLyricTimesV1';
+const calibrationStart=document.getElementById('calibrationStart'),markLyric=document.getElementById('markLyric'),undoMark=document.getElementById('undoMark'),clearMarks=document.getElementById('clearMarks'),calibrationHint=document.getElementById('calibrationHint'),calibrationCount=document.getElementById('calibrationCount');
+let calibrationTimes=[];try{calibrationTimes=JSON.parse(localStorage.getItem(calibrationKey)||'[]');if(!Array.isArray(calibrationTimes))calibrationTimes=[];}catch(e){calibrationTimes=[];}
+let calibrationIndex=0,calibrating=false;
+const lyricLines=[...document.querySelectorAll('.lyric-line')];
+document.querySelectorAll('.songpart').forEach(part=>{
+ const chordText=part.querySelector('.chords')?.innerText||'';
+ const chords=[...chordText.matchAll(/\b(?:G|D|Em|C|Am)\b/g)].map(m=>m[0]);
+ const lines=[...part.querySelectorAll('.lyric-line')];
+ const words=lines.map(line=>line.textContent.trim().split(/\\s+/));
+ const total=words.reduce((n,line)=>n+line.length,0);
+ let wordCursor=0, chordCursor=0;
+ lines.forEach((line,lineIndex)=>{
+  const row=document.createElement('span');row.className='lyric-words';
+  words[lineIndex].forEach(word=>{
+   const unit=document.createElement('span');unit.className='word-unit';
+   const chordIndex=chords.length?Math.min(chords.length-1,Math.floor(wordCursor*chords.length/Math.max(1,total))):-1;
+   const isChord=chordIndex>=0 && chordIndex!==chordCursor;
+   if(wordCursor===0 && chords.length){const tag=document.createElement('span');tag.className='chord-label';tag.textContent=chords[0];unit.append(tag);chordCursor=0;}
+   else if(isChord){const tag=document.createElement('span');tag.className='chord-label';tag.textContent=chords[chordIndex];unit.append(tag);chordCursor=chordIndex;}
+   else {const blank=document.createElement('span');blank.className='chord-label';blank.textContent=' ';unit.append(blank);}
+   const wordNode=document.createElement('span');wordNode.textContent=word;unit.append(wordNode);row.append(unit);row.append(document.createTextNode(' '));wordCursor++;
+  });
+  line.textContent='';line.append(row);
+ });
+});
 let objectUrl=null,scrolling=false,raf=0,last=0,beatElapsed=0,beatDistance=0,lastAudioBeat=-1,lastFollowLine=-1;
+function saveCalibration(){localStorage.setItem(calibrationKey,JSON.stringify(calibrationTimes));updateCalibrationUI();}
+function updateCalibrationUI(){calibrationCount.textContent=calibrationTimes.length+' of '+lyricLines.length+' lyric lines timed';markLyric.disabled=!calibrating;undoMark.disabled=!calibrationTimes.length;if(calibrating){calibrationHint.textContent='Listening: tap Mark next lyric as each new lyric line begins. Next mark: line '+(calibrationIndex+1)+' of '+lyricLines.length+'.';}else if(calibrationTimes.length===lyricLines.length){calibrationHint.textContent='Calibration complete! Your lyric timings are saved on this device.';}else if(calibrationTimes.length){calibrationHint.textContent='Partial calibration saved on this device. Press Start calibration to record a fresh pass.';}else{calibrationHint.textContent='Play the song from the beginning. Tap Start calibration, then tap Mark next lyric whenever the next line begins.';}}
+calibrationStart.addEventListener('click',()=>{calibrationTimes=[];calibrationIndex=0;calibrating=true;saveCalibration();status.textContent='Calibration started · play from the beginning';});
+markLyric.addEventListener('click',()=>{if(!calibrating||!Number.isFinite(audio.currentTime))return;if(calibrationIndex>=lyricLines.length){calibrating=false;updateCalibrationUI();return;}calibrationTimes[calibrationIndex]=audio.currentTime;calibrationIndex++;saveCalibration();if(calibrationIndex>=lyricLines.length){calibrating=false;updateCalibrationUI();}});
+undoMark.addEventListener('click',()=>{if(!calibrationTimes.length)return;calibrationTimes.pop();calibrationIndex=calibrationTimes.length;calibrating=true;saveCalibration();});
+clearMarks.addEventListener('click',()=>{calibrationTimes=[];calibrationIndex=0;calibrating=false;saveCalibration();});
 const fmt=s=>{if(!Number.isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
 file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);audio.src=objectUrl;audio.load();hint.textContent=f.name;status.textContent='Audio ready';play.disabled=false;restart.disabled=false;progress.disabled=false});
 play.addEventListener('click',async()=>{if(audio.paused){try{await audio.play()}catch(e){status.textContent='Could not play this file'}}else audio.pause()});
@@ -87,7 +125,7 @@ audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.dura
 audio.addEventListener('canplay',()=>{play.disabled=false;restart.disabled=false;progress.disabled=false;status.textContent='Ready to play'});
 audio.addEventListener('error',()=>{play.disabled=true;restart.disabled=true;progress.disabled=true;status.textContent='Audio failed to load';hint.textContent='If this persists, use Add audio to select the MP3 from your device.'});
 audio.load();
-audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(Number.isFinite(audio.duration)&&audio.duration>0){const parts=[...document.querySelectorAll('.songpart')];const idx=Math.min(parts.length-1,Math.floor(audio.currentTime/audio.duration*parts.length));parts.forEach((p,i)=>p.classList.toggle('active',i===idx));const adjustedTime=Math.max(0,Math.min(audio.duration,audio.currentTime+Number(lyricOffset.value)));const lyricTimes=[4.1,7.18,10.67,17.2,20.43,24.04,32.19,34.18,38.9,40.39,42.26,42.65,44.94,46.69,47.99,50.03,51.6,53.36,54.89,56.87,59.99,80.32,83.22,87.3,93.85,96.4,100.12,103.92,108.25,110.02,115.06,116.8,118.79,119.18,121.55,123.38,124.69,126.55,127.94,129.74,131.54,133.54,136.49,140.04,143.21,146.97,150.12,164.82,173.54,177.06,179.67,181.09,182.88,184.42,186.82,189.68,193.18,194.7,196.1,197.86,200.23,203.56];let lineIndex=0;for(let n=1;n<lyricTimes.length;n++){if(adjustedTime>=lyricTimes[n])lineIndex=n;else break;}lyricLines.forEach((line,i)=>line.classList.toggle('active-line',i===lineIndex));if(sync.checked&&scrolling&&lineIndex!==lastFollowLine){lastFollowLine=lineIndex;const line=lyricLines[lineIndex];if(line){const target=Math.max(0,line.getBoundingClientRect().top+window.scrollY-innerHeight*0.42);window.scrollTo({top:target,behavior:'auto'});}}}
+audio.addEventListener('timeupdate',()=>{current.textContent=fmt(audio.currentTime);duration.textContent=fmt(audio.duration);if(Number.isFinite(audio.duration)&&audio.duration>0)progress.value=audio.currentTime/audio.duration*1000;if(Number.isFinite(audio.duration)&&audio.duration>0){const parts=[...document.querySelectorAll('.songpart')];const idx=Math.min(parts.length-1,Math.floor(audio.currentTime/audio.duration*parts.length));parts.forEach((p,i)=>p.classList.toggle('active',i===idx));const adjustedTime=Math.max(0,Math.min(audio.duration,audio.currentTime+Number(lyricOffset.value)));const lyricTimes=[4.1,7.18,10.67,17.2,20.43,24.04,32.19,34.18,38.9,40.39,42.26,42.65,44.94,46.69,47.99,50.03,51.6,53.36,54.89,56.87,59.99,80.32,83.22,87.3,93.85,96.4,100.12,103.92,108.25,110.02,115.06,116.8,118.79,119.18,121.55,123.38,124.69,126.55,127.94,129.74,131.54,133.54,136.49,140.04,143.21,146.97,150.12,164.82,173.54,177.06,179.67,181.09,182.88,184.42,186.82,189.68,193.18,194.7,196.1,197.86,200.23,203.56];let lineIndex=0;for(let i=1;i<lyricTimes.length;i++){if(adjustedTime>=lyricTimes[i])lineIndex=i;else break;}lineIndex=Math.min(lyricLines.length-1,lineIndex);lyricLines.forEach((line,i)=>line.classList.toggle('active-line',i===lineIndex));if(sync.checked&&scrolling&&lineIndex!==lastFollowLine){lastFollowLine=lineIndex;const line=lyricLines[lineIndex];if(line){const target=Math.max(0,line.getBoundingClientRect().top+window.scrollY-innerHeight*0.42);window.scrollTo({top:target,behavior:'auto'});}}}
 });
 lyricOffset.addEventListener('input',()=>{lyricOffsetLabel.textContent=(Number(lyricOffset.value)>0?'+':'')+Number(lyricOffset.value).toFixed(1)+'s'});
 progress.addEventListener('input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(progress.value)/1000*audio.duration});
